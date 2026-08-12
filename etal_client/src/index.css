@@ -126,6 +126,13 @@ input {
     backdrop-filter: blur(12px);
 }
 
+.extendedCitationDetails {
+    color: var(--etal-color-text-muted);
+    background: color-mix(in srgb, var(--etal-color-surface) 88%, transparent);
+    font-family: Inter, sans-serif;
+    backdrop-filter: blur(12px);
+}
+
 .welcomeScreen {
     box-sizing: border-box;
     display: flex;

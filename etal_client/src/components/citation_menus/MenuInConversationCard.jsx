@@ -1,5 +1,5 @@
 import useNetworkGraphContext from '../../hooks/useNetworkGraphContext'
-import {Button, Group, HoverCard, Paper, Stack, Table, Text} from '@mantine/core'
+import {Box, Button, Divider, Group, HoverCard, Stack, Table, Text, UnstyledButton} from '@mantine/core'
 
 function lastNameExtractor(string) {
     const regex = /\b(\w+)$/
@@ -71,6 +71,7 @@ function MenuInConversationCard({data, scoreMode = 'citations'}) {
         const finalName = finalAuthorName(authorArray)
         const fullAuthorList = authorArray.length > 0 ? authorArray.join(', ') : 'No authors on record'
         const year = publicationYear(publicationDate)
+        const accentColor = scoreMode === 'oracle' ? 'oracleGreen.5' : 'amberPulse.5'
 
         const citationDetails = [
             ['Title', detailValue(title, 'No title on record')],
@@ -78,7 +79,6 @@ function MenuInConversationCard({data, scoreMode = 'citations'}) {
             ['Published', detailValue(publicationDate, 'No publication date on record')],
             ['Source', detailValue(source, 'No primary source on record')],
             ['DOI', detailValue(doi, 'No DOI on record')],
-            ['OpenAlex ID', uniqueID],
         ]
 
         function buttonHandler() {
@@ -87,8 +87,8 @@ function MenuInConversationCard({data, scoreMode = 'citations'}) {
         }
 
         return (
-            <Paper id={uniqueID} p="sm" radius="md" withBorder>
-                <Group align="flex-start" gap="sm" justify="space-between" wrap="nowrap" mb="sm">
+            <Box id={uniqueID} py="xs">
+                <Group align="flex-start" gap="sm" justify="space-between" wrap="nowrap" mb="xs">
                     <HoverCard
                         width={340}
                         shadow="md"
@@ -97,32 +97,18 @@ function MenuInConversationCard({data, scoreMode = 'citations'}) {
                         closeDelay={100}
                         withinPortal>
                         <HoverCard.Target>
-                            <Button
-                                variant="subtle"
-                                color="amberPulse"
-                                size="compact-sm"
-                                aria-label={`View citation details for ${title}`}
-                                styles={{
-                                    root: {
-                                        flex: 1,
-                                        height: 'auto',
-                                        minWidth: 0,
-                                        padding: 'var(--mantine-spacing-xs)',
-                                        textAlign: 'left',
-                                        whiteSpace: 'normal',
-                                    },
-                                    label: {
-                                        overflow: 'visible',
-                                        whiteSpace: 'normal',
-                                    },
-                                }}>
-                                “{title}”, by {finalName} ({year})
-                            </Button>
+                            <UnstyledButton
+                                aria-label={`View extended citation details for ${title}`}
+                                style={{flex: 1, minWidth: 0, textAlign: 'left'}}>
+                                <Text size="sm">
+                                    <Text component="span" inherit c={accentColor} fw={600} td="underline">{title}</Text>, by {finalName} ({year}).
+                                </Text>
+                            </UnstyledButton>
                         </HoverCard.Target>
-                        <HoverCard.Dropdown>
+                        <HoverCard.Dropdown className="extendedCitationDetails">
                             <Stack gap="xs">
-                                <Text fw={700} size="sm">
-                                    Citation details
+                                <Text c="milkyPurple.4" fw={700} size="xs" tt="uppercase">
+                                    Extended Citation Details
                                 </Text>
                                 <Table layout="fixed" withRowBorders={false} horizontalSpacing={0} verticalSpacing="xs">
                                     <Table.Tbody>
@@ -138,38 +124,40 @@ function MenuInConversationCard({data, scoreMode = 'citations'}) {
                                         ))}
                                     </Table.Tbody>
                                 </Table>
+                                <Group gap="xs" justify="center">
+                                    <Button size="xs" variant="light" onClick={buttonHandler}>
+                                        Select article
+                                    </Button>
+                                    <Button
+                                        component="a"
+                                        size="xs"
+                                        variant="light"
+                                        href={`https://openalex.org/${uniqueID}`}
+                                        target="_blank"
+                                        rel="noreferrer">
+                                        OpenAlex ↗
+                                    </Button>
+                                </Group>
                             </Stack>
                         </HoverCard.Dropdown>
                     </HoverCard>
 
-                    <Text c="oracleGreen.5" size="sm" fw={700} ta="right" style={{flexShrink: 0}}>
+                    <Text size="sm" ta="right" style={{flexShrink: 0}}>
                         {scoreMode === 'oracle' ? (
                             <>
-                                Cites {score.toLocaleString()} {score === 1 ? 'Work' : 'Works'}
+                                Cites <Text component="span" inherit c={accentColor} fw={700} td="underline">{score.toLocaleString()}</Text>{' '}
+                                {score === 1 ? 'Work' : 'Works'}
                             </>
                         ) : (
                             <>
-                                Cited by {score.toLocaleString()} {score === 1 ? 'Work' : 'Works'}
+                                Cited by <Text component="span" inherit c={accentColor} fw={700} td="underline">{score.toLocaleString()}</Text>{' '}
+                                {score === 1 ? 'Work' : 'Works'}
                             </>
                         )}
                     </Text>
                 </Group>
-
-                <Group gap="xs">
-                    <Button size="xs" variant="light" onClick={buttonHandler}>
-                        Locate in graph
-                    </Button>
-                    <Button
-                        component="a"
-                        size="xs"
-                        variant="subtle"
-                        href={`https://openalex.org/${uniqueID}`}
-                        target="_blank"
-                        rel="noreferrer">
-                        Open article
-                    </Button>
-                </Group>
-            </Paper>
+                <Divider variant="dashed" color="petrolSpace.5" mt="sm" mx="xl" />
+            </Box>
         )
     }
 }
