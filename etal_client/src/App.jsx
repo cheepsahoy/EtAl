@@ -3,7 +3,7 @@ import ActionBar from "./components/action_bar/ActionBar";
 import FooterBar from "./components/footer/FooterBar";
 import NetworkGraph from "./components/citation_visualization/NetworkGraph";
 import NetworkLoadingOverlay from "./components/citation_visualization/NetworkLoadingOverlay";
-import NetworkMenus from "./components/citation_visualization/NetworkMenus";
+import CitationExplorerDrawer from "./components/citation_menus/CitationExplorerDrawer";
 import SelectedArticleViewBox from "./components/selected_article/SelectedArticleViewBox";
 import WelcomeScreen from "./components/welcome/WelcomeScreen";
 import NetworkGraphProvider from "./contexts/NetworkGraphProvider";
@@ -25,7 +25,7 @@ function AppContent() {
         )}
       </main>
       {hasGraph && <FooterBar />}
-      {hasGraph && <NetworkMenus />}
+      {hasGraph && <CitationExplorerDrawer />}
       {hasGraph && <ActionBar />}
       {hasGraph && <SelectedArticleViewBox />}
       {loading && (

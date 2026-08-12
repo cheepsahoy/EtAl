@@ -1,12 +1,18 @@
+import {Button, Group, Stack, Text} from '@mantine/core'
 import MenuInConversationCard from './MenuInConversationCard'
-import { Button, Group, Stack, Text } from '@mantine/core'
 
-function MenuInConversationResultsPage({pageNumber, setPageNumber, subData, scoreMode = 'citations'}) {
-    if (subData.length === 0) {
+function ConversationResultsPage({
+    pageNumber,
+    pageCount,
+    setPageNumber,
+    articles,
+    scoreMode = 'citations',
+    onPageForward,
+}) {
+    if (articles.length === 0) {
         return <Text size="sm" c="dimmed">Waiting on data...</Text>
     } else {
-        const lastPageIndex = subData.length - 1
-        const relevantPage = subData[Math.min(pageNumber, lastPageIndex)]
+        const lastPageIndex = pageCount - 1
 
         function backWardsHandler() {
             if (pageNumber === 0) {
@@ -17,13 +23,15 @@ function MenuInConversationResultsPage({pageNumber, setPageNumber, subData, scor
         }
 
         function forwardsHandler() {
-            setPageNumber(prev => Math.min(prev + 1, lastPageIndex))
+            if (pageNumber >= lastPageIndex) return
+            setPageNumber(pageNumber + 1)
+            onPageForward?.()
         }
 
         return (
             <Stack gap="sm">
                 <Stack gap="xs">
-                    {relevantPage.map(article => {
+                    {articles.map(article => {
                         const uniqueID = article.id ?? 'end-results'
                         return (
                             <div key={uniqueID}>
@@ -33,10 +41,20 @@ function MenuInConversationResultsPage({pageNumber, setPageNumber, subData, scor
                     })}
                 </Stack>
                 <Group grow>
-                    <Button variant="default" size="xs" onClick={backWardsHandler} disabled={pageNumber === 0}>
+                    <Button
+                        color="milkyPurple"
+                        variant="light"
+                        size="xs"
+                        onClick={backWardsHandler}
+                        disabled={pageNumber === 0}>
                         Page Back
                     </Button>
-                    <Button variant="default" size="xs" onClick={forwardsHandler} disabled={pageNumber >= lastPageIndex}>
+                    <Button
+                        color="milkyPurple"
+                        variant="light"
+                        size="xs"
+                        onClick={forwardsHandler}
+                        disabled={pageNumber >= lastPageIndex}>
                         Page Forward
                     </Button>
                 </Group>
@@ -45,4 +63,4 @@ function MenuInConversationResultsPage({pageNumber, setPageNumber, subData, scor
     }
 }
 
-export default MenuInConversationResultsPage
+export default ConversationResultsPage

@@ -1,11 +1,10 @@
-import MenuInConversation from '../citation_menus/MenuInConversation'
-import MenuOracles from '../citation_menus/MenuOracles'
-import {ActionIcon, Drawer, Group, Tabs, Text, Tooltip} from '@mantine/core'
-import {Pin, X} from 'lucide-react'
+import {ActionIcon, Drawer, Group, Text, Tooltip} from '@mantine/core'
+import {Lightbulb, Pin, X} from 'lucide-react'
 import {useEffect, useRef} from 'react'
 import useWorkspaceContext from '../../hooks/useWorkspaceContext'
+import ConversationMenu from './ConversationMenu'
 
-function NetworkMenus() {
+function CitationExplorerDrawer() {
     const drawerRootRef = useRef(null)
     const {isCitationMenuOpen, pinnedActions, closeAction, toggleActionPin, setCitationMenuWidth} =
         useWorkspaceContext()
@@ -25,6 +24,12 @@ function NetworkMenus() {
         observer.observe(drawer)
         return () => observer.disconnect()
     }, [isCitationMenuOpen, setCitationMenuWidth])
+
+    function scrollDrawerToTop() {
+        window.requestAnimationFrame(() => {
+            drawerRootRef.current?.querySelector('.citationDrawer')?.scrollTo({top: 0})
+        })
+    }
 
     return (
         <Drawer
@@ -48,9 +53,24 @@ function NetworkMenus() {
             }}
             title={
                 <Group justify="space-between" wrap="nowrap" w="100%">
-                    <Text c="milkyPurple.4" fw={700} size="xs" tt="uppercase">
-                        Explore the Citation Graph
-                    </Text>
+                    <Group gap={4} wrap="nowrap">
+                        <Text c="milkyPurple.4" fw={700} size="xs" tt="uppercase">
+                            Explore the Citation Graph
+                        </Text>
+                        <Tooltip
+                            label="Tip: Try switching between 'Citation' and 'Oracle' mode in the legend."
+                            multiline
+                            w={240}
+                            withArrow>
+                            <ActionIcon
+                                size="sm"
+                                variant="subtle"
+                                color="amberPulse"
+                                aria-label="Tip for exploring the citation graph">
+                                <Lightbulb size={14} />
+                            </ActionIcon>
+                        </Tooltip>
+                    </Group>
                     <Group gap={2} wrap="nowrap">
                         <Tooltip label={pinnedActions.explore ? 'Unpin explore tab' : 'Pin explore tab'}>
                             <ActionIcon
@@ -74,38 +94,9 @@ function NetworkMenus() {
                     </Group>
                 </Group>
             }>
-            <Tabs defaultValue="internal" keepMounted={false}>
-                <Tabs.List grow mb="md">
-                    <Tabs.Tab value="internal">Ordered By Citations</Tabs.Tab>
-                    <Tabs.Tab value="oracle">
-                        <Group component="span" gap={4} wrap="nowrap">
-                            <span>Ordered By Oracle</span>
-                            <Tooltip
-                                label="Oracles are the term we use to describe the works that determine the most important players in a scholarly conversation. The higher an oracle score, the more players in the conversation are cited by the selected work."
-                                position="bottom"
-                                multiline
-                                w={280}
-                                withArrow>
-                                <Text
-                                    component="span"
-                                    c="amberPulse.4"
-                                    fw={700}
-                                    aria-label="Explains what an Oracle means in EtAl ">
-                                    [?]
-                                </Text>
-                            </Tooltip>
-                        </Group>
-                    </Tabs.Tab>
-                </Tabs.List>
-                <Tabs.Panel value="oracle">
-                    <MenuOracles />
-                </Tabs.Panel>
-                <Tabs.Panel value="internal">
-                    <MenuInConversation />
-                </Tabs.Panel>
-            </Tabs>
+            <ConversationMenu onPageForward={scrollDrawerToTop} />
         </Drawer>
     )
 }
 
-export default NetworkMenus
+export default CitationExplorerDrawer

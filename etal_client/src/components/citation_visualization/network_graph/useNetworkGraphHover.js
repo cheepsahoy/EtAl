@@ -1,4 +1,5 @@
 import {useCallback, useEffect, useRef, useState} from 'react'
+import useNetworkGraphContext from '../../../hooks/useNetworkGraphContext'
 
 const HOVER_DELAY_MS = 150
 const HOVER_CARD_WIDTH = 280
@@ -35,15 +36,15 @@ function calculateHoverCardPosition(nodeElement) {
 
 export default function useNetworkGraphHover(resetKey) {
     const hoverTimerRef = useRef()
-    const [hoveredNodeId, setHoveredNodeId] = useState(null)
     const [hoverCard, setHoverCard] = useState(null)
+    const {hoveredNodeId, setHoveredNodeId} = useNetworkGraphContext()
 
     const hideNodePreview = useCallback(() => {
         window.clearTimeout(hoverTimerRef.current)
         hoverTimerRef.current = undefined
         setHoveredNodeId(null)
         setHoverCard(null)
-    }, [])
+    }, [setHoveredNodeId])
 
     const showNodePreview = useCallback((event, article) => {
         window.clearTimeout(hoverTimerRef.current)
@@ -58,7 +59,7 @@ export default function useNetworkGraphHover(resetKey) {
             setHoverCard({article, position})
             hoverTimerRef.current = undefined
         }, HOVER_DELAY_MS)
-    }, [])
+    }, [setHoveredNodeId])
 
     useEffect(() => {
         hideNodePreview()

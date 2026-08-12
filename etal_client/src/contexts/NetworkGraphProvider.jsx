@@ -14,6 +14,7 @@ const initialState = {
   loadingPhase: null,
   timeToLoadMS: null,
   selectedArticle: null,
+  hoveredNodeId: null,
   graphMode: "citations",
 };
 
@@ -36,6 +37,7 @@ function NetworkGraphProvider({children}) {
       loadingPhase: 'fetching',
       timeToLoadMS: estimateEtAlFetchTimeMS(citationObj.cited_by_count),
       selectedArticle: null,
+      hoveredNodeId: null,
       graphMode: 'citations',
     })
 
@@ -58,6 +60,10 @@ function NetworkGraphProvider({children}) {
   //-------------Graph Interaction Actions-----------------
   const setArticle = useCallback(function setArticle(articleId) {
     updateState({selectedArticle: {id: articleId}})
+  }, [updateState])
+
+  const setHoveredNodeId = useCallback(function setHoveredNodeId(articleId) {
+    updateState({hoveredNodeId: articleId})
   }, [updateState])
 
   const setGraphMode = useCallback(function setGraphMode(mode) {
@@ -88,6 +94,7 @@ function NetworkGraphProvider({children}) {
       isViewportReady,
       loadData,
       setArticle,
+      setHoveredNodeId,
       setGraphMode,
       registerGraphViewport,
       zoomIn,
@@ -100,6 +107,7 @@ function NetworkGraphProvider({children}) {
       registerGraphViewport,
       resetView,
       setArticle,
+      setHoveredNodeId,
       setGraphMode,
       state,
       zoomIn,

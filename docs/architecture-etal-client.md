@@ -45,12 +45,13 @@ Owns graph-domain state and viewport actions:
 
 - `data`, `loading`, `loadingPhase`, and `timeToLoadMS`.
 - `selectedArticle`, stored as `{id}` or null.
+- `hoveredNodeId`, shared by graph nodes and citation-menu score previews.
 - `graphMode`, limited to `citations` or `oracle`.
-- `loadData`, `setArticle`, and `setGraphMode`.
+- `loadData`, `setArticle`, `setHoveredNodeId`, and `setGraphMode`.
 - A registered controller containing `zoomIn`, `zoomOut`, and `resetView`.
 - `isViewportReady`, used to disable footer controls before D3 registration.
 
-Graph mode changes only relationship overlays. They do not fetch new data or rebuild the base scene.
+Graph mode changes relationship overlays and the metric emphasized in the Explore drawer. It does not fetch new data, rebuild the base scene, or reorder the drawer results.
 
 ### WorkspaceProvider
 
@@ -64,6 +65,8 @@ Owns presentation and panel state:
 Selecting an already-open pinnable action closes and unpins it. Beginning a graph load resets workspace state. The drawer uses `ResizeObserver` to report its width so the camera can shift.
 
 Both context hooks throw outside their providers; preserve that guard.
+
+`CitationExplorerDrawer` owns the Explore drawer shell, width reporting, and scroll-to-top behavior. Its continuously mounted conversation menu uses a shared page position. Graph mode controls whether each row emphasizes incoming citations or outgoing oracle relationships, while an independent nested sort menu orders by title, first-author surname, incoming score, or outgoing score in either direction. Changing graph mode or sort preserves the current page, clamped to the available range; loading a new graph resets to page one and decreasing incoming citations.
 
 ## Graph data preparation
 
@@ -139,7 +142,7 @@ The neutral base link beneath a highlight uses the same active offset map, preve
 
 ## Hover and viewport behavior
 
-Graph highlighting begins immediately on pointer entry. `NodeHoverCard` appears after 150 ms and chooses a position inside SVG bounds. Pointer leave, zoom/pan start, graph replacement, and relevant viewport changes clear hover and its timer.
+Graph highlighting begins immediately on pointer entry. `NodeHoverCard` appears after 150 ms and chooses a position inside SVG bounds. Hovering or focusing a citation-menu score shares the same relationship-overlay state without opening the on-canvas card. Pointer leave, zoom/pan start, graph replacement, and relevant viewport changes clear hover and its timer.
 
 `useNetworkGraphViewport` separates D3 zoom from workspace-camera layout:
 
