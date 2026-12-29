@@ -111,6 +111,12 @@ input {
     overflow-y: auto;
 }
 
+.citationCardUnsupported {
+    opacity: 0.5;
+    filter: grayscale(1);
+    cursor: not-allowed;
+}
+
 .selectedArticleViewBox {
     width: min(
         300px,

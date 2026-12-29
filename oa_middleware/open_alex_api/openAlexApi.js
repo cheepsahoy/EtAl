@@ -87,37 +87,47 @@ class OA_API {
     }
 
     /**
-     *
-     * @param {*} alexID
-     * @returns {Promise<OA_WorkObject[]}
+     * Fetches every work citing alexID. Uses numbered pages because OpenAlex requires
+     * an API key for cursor paging; numbered pages stop at MAX_CITING_WORKS results.
+     * @param {string} alexID
+     * @returns {Promise<OA_WorkObject[]>}
      */
     async getCites(alexID) {
-        let paramObj = {}
-        paramObj[alexID] = 1
-        paramObj['&cursor='] = '*'
+        const path =
+            `works?per-page=${OA_API.CITES_PER_PAGE}&select=${OA_API.CITATION_WORK_FIELDS}` + `&filter=cites:${alexID}`
 
-        let fullCites = []
-        let path = `works?per-page=200&select=${OA_API.CITATION_WORK_FIELDS}&filter=cites:`
-
-        console.time('FirstQuery')
-        let resp = await this._queryAPI('GET', path, paramObj)
-        console.timeEnd('FirstQuery')
-        paramObj['&cursor='] = resp.meta.next_cursor
-        fullCites = fullCites.concat(resp.results)
-
-        while (resp.meta.next_cursor && resp.results.length) {
-            console.time('loopQuerry')
-            resp = await this._queryAPI('GET', path, paramObj)
-            console.timeEnd('loopQuerry')
-            paramObj['&cursor='] = resp.meta.next_cursor
-            fullCites = fullCites.concat(resp.results)
+        const firstPage = await this._queryAPI('GET', `${path}&page=1`)
+        // cited_by_count can differ from the live result count, so check again here
+        // rather than silently building a truncated graph.
+        if (firstPage.meta.count > OA_API.MAX_CITING_WORKS) {
+            throw new Error(OA_API.TOO_MANY_CITATIONS_MESSAGE)
         }
+
+        const fullCites = [...firstPage.results]
+        const totalPages = Math.ceil(firstPage.meta.count / OA_API.CITES_PER_PAGE)
+
+        // Small batches keep us under OpenAlex's 10 requests/second limit.
+        for (let start = 2; start <= totalPages; start += OA_API.CITES_PAGE_CONCURRENCY) {
+            const batch = []
+            for (let page = start; page < start + OA_API.CITES_PAGE_CONCURRENCY && page <= totalPages; page++) {
+                batch.push(this._queryAPI('GET', `${path}&page=${page}`))
+            }
+            for (const response of await Promise.all(batch)) {
+                fullCites.push(...response.results)
+            }
+        }
+
         return fullCites
     }
 
     //-------------Static Values-----------------
     static OPEN_ALEX_URL = 'https://api.openalex.org/'
     static OPEN_ALEX_DOI_URL = 'https://doi.org/'
+    static CITES_PER_PAGE = 200
+    static CITES_PAGE_CONCURRENCY = 4
+    // OpenAlex serves at most 10,000 results through numbered pages.
+    static MAX_CITING_WORKS = 10000
+    static TOO_MANY_CITATIONS_MESSAGE = 'Et Al currently does not support papers with more than 10,000 citations.'
     // OpenAlex select supports root-level fields only, so nested author and
     // source details are requested through their complete parent objects.
     static CITATION_WORK_FIELDS = [
@@ -145,7 +155,7 @@ class OA_API {
      */
     async _queryAPI(method, path, params = '') {
         const methodUpper = method.toUpperCase()
-        let fixedPath = OA_API.OPEN_ALEX_URL + path
+        const fixedPath = OA_API.OPEN_ALEX_URL + path
 
         let payload = {
             method: methodUpper,
@@ -162,21 +172,11 @@ class OA_API {
             payload.body = JSON.stringify(params)
         }
 
-        if (params !== '' && methodUpper == 'GET') {
-            let pathAdd = ''
-            for (const key in params) {
-                pathAdd += key
-                if (key === '&cursor=') {
-                    pathAdd += params[key]
-                }
-            }
-            fixedPath = fixedPath += pathAdd
-            fixedPath = encodeURI(fixedPath)
-        }
-
         const resp = await fetch(fixedPath, payload)
         if (!resp.ok) {
-            throw new Error(`API error: ${resp.status} ${resp.statusText}`)
+            const error = new Error(`API error: ${resp.status} ${resp.statusText}`)
+            error.status = resp.status
+            throw error
         }
         return normalizeOpenAlexText(await resp.json())
     }

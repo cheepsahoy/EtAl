@@ -1,6 +1,6 @@
 import CitationCard from "./CitationCard";
 import etALSearch from "../../../../oa_middleware/etal/etalSearch";
-import { Button, Group, Paper, Stack, Text } from "@mantine/core";
+import { Alert, Button, Group, Paper, Stack, Text } from "@mantine/core";
 import { useEffect, useRef, useState } from "react";
 
 const RESULTS_PER_PAGE = 10;
@@ -32,6 +32,12 @@ function SuggestionList({
     return null;
   } else if (searchResults.id) {
     return null;
+  } else if (results.length === 0 && searchResults.error) {
+    return (
+      <Paper ref={suggestionsRef} className="searchSuggestions" p="xs" radius="md" shadow="lg">
+        <Alert color="redNebula" role="alert">{searchResults.error}</Alert>
+      </Paper>
+    );
   } else if (results.length === 0) {
     return (
       <Paper ref={suggestionsRef} className="searchSuggestions" p="md" radius="md" shadow="lg">
@@ -44,6 +50,9 @@ function SuggestionList({
     return (
       <Paper ref={suggestionsRef} className="searchSuggestions" p="xs" radius="md" shadow="lg">
         <Stack gap="xs">
+          {searchResults.error && (
+            <Alert color="redNebula" role="alert">{searchResults.error}</Alert>
+          )}
           {exhausted ? (
             <Stack align="center" gap="xs" py="sm">
               <Text size="sm" ta="center">

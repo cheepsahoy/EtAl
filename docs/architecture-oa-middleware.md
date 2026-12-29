@@ -35,7 +35,7 @@ oa_middleware/
 - `getSingleWorkbyDOI`: retrieves a selected citation work by DOI.
 - `getSingleWorkByOpenAlexID`: extracts a `W<digits>` identifier and retrieves one work.
 - `getMultiWorks`: batches IDs in groups of 50 and retrieves selected outgoing-work fields.
-- `getCites`: cursor-paginates all works whose references include a supplied work, requesting up to 200 per page.
+- `getCites`: fetches all works whose references include a supplied work, 200 per numbered page, in batches of four concurrent requests. OpenAlex requires an API key for cursor paging and caps numbered pages at 10,000 results, so it throws for works above `MAX_CITING_WORKS` rather than truncating.
 
 OpenAlex field lists are static class values:
 
@@ -47,7 +47,7 @@ The wrapper deliberately selects root-level OpenAlex fields to reduce browser pa
 
 ### Request construction
 
-`_queryAPI` constructs a global `fetch` request against the OpenAlex API root, checks `response.ok`, parses JSON, and normalizes text. GET cursor parameters are assembled by the current caller-specific object convention rather than a general `URLSearchParams` abstraction.
+`_queryAPI` constructs a global `fetch` request against the OpenAlex API root, checks `response.ok`, parses JSON, and normalizes text. Callers supply the complete GET path and query string. Failed responses throw an error carrying the HTTP `status`.
 
 Current credential limitations:
 
@@ -208,7 +208,7 @@ There are no mocked API tests, mapper fixtures in version control, contract test
 - `identifyOutgoingCitations` and `sharedOutgoing` are unfinished.
 - `_identifyOutgoing` is only reached by unfinished paths and assumes nested source fields exist.
 - API credential, retry, cancellation, throttling, and rate-limit behavior are incomplete.
-- Fetching all citing works may require many cursor pages and substantial browser processing.
+- Fetching all citing works may require many pages (up to 50) and substantial browser processing.
 - No cache prevents repeated requests for a previously loaded work.
 - Data objects are mutable, loosely shaped JavaScript with no runtime schema validation.
 - Console timing remains in production execution paths.

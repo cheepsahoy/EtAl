@@ -27,9 +27,11 @@ Both `WelcomeScreen` and `Navbar` render `SearchBar`.
 1. Input updates trigger a debounced `etALSearch.autoComplete` request.
 2. Autocomplete displays its first ten results.
 3. “Search Deeper” runs a full work search and locally paginates up to 100 returned results in ten-result pages.
-4. `CitationCard` fetches the selected complete OpenAlex work.
+4. `CitationCard` greys out works with more than 10,000 citations and explains the limit in a tooltip; otherwise it fetches the selected complete OpenAlex work.
 5. It calls `NetworkGraphProvider.loadData`.
 6. `networkGraphService` instantiates `etalCitationMapper`, initializes it with the selected work, populates the conversation, and returns the frontend payload.
+
+Search and loading failures are stored as `searchResults.error` and shown in `SuggestionList`; a failed graph load restores the result list.
 
 ### Loading presentation
 

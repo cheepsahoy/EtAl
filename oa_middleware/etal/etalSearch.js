@@ -62,6 +62,10 @@ async function getWorkByOpenAlexID(openAlexID) {
     return await OpenAlexAPI.getSingleWorkByOpenAlexID(openAlexID)
 }
 
+function hasTooManyCitations(work) {
+    return work.cited_by_count > OA_API.MAX_CITING_WORKS
+}
+
 function _extractOpenAlexID(openAlex_URL) {
     const regex = /(W\d+)/gm
     const alexID = openAlex_URL.match(regex)
@@ -72,6 +76,8 @@ export default {
     autoComplete,
     searchDeeper,
     getWorkByOpenAlexID,
+    hasTooManyCitations,
+    TOO_MANY_CITATIONS_MESSAGE: OA_API.TOO_MANY_CITATIONS_MESSAGE,
     _extractOpenAlexID,
     deepSearchManager,
 }

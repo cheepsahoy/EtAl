@@ -22,8 +22,13 @@ function SearchBar() {
         setSearchMode('autocomplete')
 
         if (inputValue.trim().length !== 0) {
-            const resp = await debounceAutoComplete(inputValue)
-            setSearchResults(resp)
+            try {
+                const resp = await debounceAutoComplete(inputValue)
+                setSearchResults(resp)
+            } catch (error) {
+                console.error(error)
+                setSearchResults({results: [], error: utils.describeLoadError(error)})
+            }
         } else {
             setSearchResults({waiting: true, id: null, results: []})
         }
@@ -39,6 +44,9 @@ function SearchBar() {
             const resp = await etALSearch.searchDeeper(searchTerm)
             setSearchMode('deep')
             setSearchResults(resp)
+        } catch (error) {
+            console.error(error)
+            setSearchResults(prev => ({...prev, error: utils.describeLoadError(error)}))
         } finally {
             setDeepSearchLoading(false)
         }
