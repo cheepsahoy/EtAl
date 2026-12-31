@@ -16,7 +16,7 @@ The main architectural boundary is:
 
 `App` nests `WorkspaceProvider` inside `NetworkGraphProvider`. `AppContent` switches on whether graph `data` exists:
 
-- Before a graph loads, `WelcomeScreen` shows main page and search.
+- Before a graph loads, `WelcomeScreen` shows search, a one-click example graph, and three illustrated how-it-works steps. The step images are app screenshots in `src/assets/welcome/`; retake them when the pictured UI changes.
 - After data exists, the navbar, SVG graph, footer, action bar, exploration drawer, and selected-work panel are mounted.
 - While loading, `NetworkLoadingOverlay` covers the active screen.
 
@@ -64,7 +64,7 @@ Owns presentation and panel state:
 - Derived open state for the selected-work panel and citation drawer.
 - The measured citation drawer width.
 
-Selecting an already-open pinnable action closes and unpins it. Beginning a graph load resets workspace state. The drawer uses `ResizeObserver` to report its width so the camera can shift.
+Selecting an already-open pinnable action closes and unpins it. Clicking a graph node selects it and opens the selected-work panel through `openAction`, which never toggles it closed; like any action, this replaces an unpinned Explore drawer. “Select article” inside the drawer changes the selection without opening the panel. Beginning a graph load resets workspace state. The drawer uses `ResizeObserver` to report its width so the camera can shift.
 
 Both context hooks throw outside their providers; preserve that guard.
 

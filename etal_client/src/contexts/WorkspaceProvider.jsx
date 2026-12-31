@@ -31,6 +31,12 @@ function workspaceReducer(state, action) {
         }
     }
 
+    // Unlike select-action, this never toggles an already-open action closed.
+    if (action.type === 'open-action') {
+        const isOpen = state.activeAction === action.action || state.pinnedActions[action.action]
+        return isOpen ? state : {...state, activeAction: action.action}
+    }
+
     if (action.type === 'close-action') {
         return {
             ...state,
@@ -69,6 +75,10 @@ function WorkspaceProvider({children}) {
         dispatch({type: 'select-action', action})
     }, [])
 
+    const openAction = useCallback(action => {
+        dispatch({type: 'open-action', action})
+    }, [])
+
     const closeAction = useCallback(action => {
         dispatch({type: 'close-action', action})
     }, [])
@@ -100,6 +110,7 @@ function WorkspaceProvider({children}) {
             isSelectedArticleOpen,
             isCitationMenuOpen,
             selectAction,
+            openAction,
             closeAction,
             toggleActionPin,
             setCitationMenuWidth,
@@ -109,6 +120,7 @@ function WorkspaceProvider({children}) {
             closeAction,
             isCitationMenuOpen,
             isSelectedArticleOpen,
+            openAction,
             resetWorkspace,
             selectAction,
             setCitationMenuWidth,

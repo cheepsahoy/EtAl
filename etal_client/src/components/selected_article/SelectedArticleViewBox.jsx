@@ -62,7 +62,7 @@ function SelectedArticleViewBox() {
     const {isSelectedArticleOpen, pinnedActions, closeAction, toggleActionPin} = useWorkspaceContext()
     const article = selectedArticle?.id ? data?.citation_conversation?.[selectedArticle.id] : null
     const citedByCount = Number.isFinite(article?.centrality_score) ? article.centrality_score : 0
-    const citingCount = Number.isFinite(article?.oracle_score) ? article.oracle_score + 1 : 0
+    const citingCount = Number.isFinite(article?.oracle_score) ? article.oracle_score : 0
     const authors = Object.keys(article?.authors ?? {}).join(', ') || 'No authors on record'
 
     const details = article
@@ -135,12 +135,12 @@ function SelectedArticleViewBox() {
                                     </Text>
                                     <Text size="xs" c="dimmed">
                                         Citing{' '}
-                                        <Text component="span" inherit c="amberPulse.4" fw={700}>
-                                            {citedByCount.toLocaleString()}
-                                        </Text>{' '}
-                                        {' * '} Cited by{' '}
                                         <Text component="span" inherit c="oracleGreen.5" fw={700}>
                                             {citingCount.toLocaleString()}
+                                        </Text>{' '}
+                                        {' * '} Cited by{' '}
+                                        <Text component="span" inherit c="amberPulse.4" fw={700}>
+                                            {citedByCount.toLocaleString()}
                                         </Text>
                                     </Text>
                                     <Collapse

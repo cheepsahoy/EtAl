@@ -42,7 +42,7 @@ export default function useNetworkGraphSelection({
     graphMode,
     selectedArticle,
     hoveredNodeId,
-    setArticle,
+    onNodeSelect,
 }) {
     useEffect(() => {
         if (!data || !svgRef.current) return undefined
@@ -50,11 +50,11 @@ export default function useNetworkGraphSelection({
         const svg = d3.select(svgRef.current)
         svg.on('click.selectArticle', event => {
             if (!event.target.matches('.node')) return
-            setArticle(d3.select(event.target).datum().id)
+            onNodeSelect(d3.select(event.target).datum().id)
         })
 
         return () => svg.on('click.selectArticle', null)
-    }, [data, setArticle, svgRef])
+    }, [data, onNodeSelect, svgRef])
 
     useEffect(() => {
         const graph = graphModelRef.current

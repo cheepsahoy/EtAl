@@ -156,6 +156,17 @@ input {
     line-height: 0.95;
 }
 
+.welcomeSteps {
+    margin-bottom: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.welcomeStepImage {
+    aspect-ratio: 4 / 3;
+    border-bottom: 1px solid var(--etal-color-border);
+}
+
 .visualizerShell {
     position: absolute;
     inset: 0;

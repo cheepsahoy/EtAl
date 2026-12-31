@@ -1,4 +1,4 @@
-import {useEffect, useMemo, useRef} from 'react'
+import {useCallback, useEffect, useMemo, useRef} from 'react'
 import {useMantineTheme} from '@mantine/core'
 import useNetworkGraphContext from '../../hooks/useNetworkGraphContext'
 import useWorkspaceContext from '../../hooks/useWorkspaceContext'
@@ -11,7 +11,7 @@ import useNetworkGraphSelection from './network_graph/useNetworkGraphSelection'
 import useNetworkGraphViewport from './network_graph/useNetworkGraphViewport'
 
 function NetworkGraph() {
-    const {isCitationMenuOpen, citationMenuWidth} = useWorkspaceContext()
+    const {isCitationMenuOpen, citationMenuWidth, openAction} = useWorkspaceContext()
     const {
         data,
         selectedArticle,
@@ -28,6 +28,14 @@ function NetworkGraph() {
     const theme = useMantineTheme()
     const graphColors = useMemo(() => getEtalSemanticColors(theme).graph, [theme])
     const {hoveredNodeId, hoverCard, showNodePreview, hideNodePreview} = useNetworkGraphHover(data)
+
+    const handleNodeSelect = useCallback(
+        articleId => {
+            setArticle(articleId)
+            openAction('selected')
+        },
+        [openAction, setArticle],
+    )
 
     useEffect(() => {
         if (!data || !svgRef.current) return undefined
@@ -79,7 +87,7 @@ function NetworkGraph() {
         graphMode,
         selectedArticle,
         hoveredNodeId,
-        setArticle,
+        onNodeSelect: handleNodeSelect,
     })
 
     return (
