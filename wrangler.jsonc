@@ -7,4 +7,6 @@
         // Serve index.html for paths without a file, so app URLs load directly.
         "not_found_handling": "single-page-application",
     },
+    // Required by `wrangler preview`, which builds pull request previews.
+    "previews": {},
 }
