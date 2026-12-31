@@ -37,14 +37,14 @@ This is the only project-owned `AGENTS.md`. Keep always-needed instructions here
 │   ├── open_alex_api/                API wrapper and text normalization
 │   ├── etal/                         Search adapter and citation mapper
 ├── wrangler.jsonc                    Cloudflare Workers static hosting
-└── .github/workflows/deploy.yml      GitHub Pages deployment
+└── .github/workflows/deploy.yml      Redirect from the old GitHub Pages site
 ```
 
 The client imports middleware modules through relative paths outside its source directory. Vite bundles them into the browser application.
 
 ## Commands
 
-GitHub Pages uses Node 22.12. Use a compatible Node 22 release. The root, client, and middleware have separate package metadata and lockfiles.
+Cloudflare builds with Node 22 (`.node-version`). Use Node 22.12 or a later 22 release. The root, client, and middleware have separate package metadata and lockfiles.
 
 Use the correctly cased client path from repository root:
 

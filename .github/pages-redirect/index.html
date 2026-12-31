@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EtAl has moved</title>
+    <link rel="canonical" href="https://etal.cheepsahoy.workers.dev/" />
+    <script>
+      // Keep whatever followed /EtAl/ so old deep links still land in the right place.
+      const path = location.pathname.replace(/^\/EtAl(?=\/|$)/i, '').replace(/^\/+/, '')
+      location.replace('https://etal.cheepsahoy.workers.dev/' + path + location.search + location.hash)
+    </script>
+    <noscript><meta http-equiv="refresh" content="0; url=https://etal.cheepsahoy.workers.dev/" /></noscript>
+  </head>
+  <body>
+    <p>EtAl has moved to <a href="https://etal.cheepsahoy.workers.dev/">etal.cheepsahoy.workers.dev</a>.</p>
+  </body>
+</html>

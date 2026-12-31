@@ -186,14 +186,11 @@ Root `wrangler.jsonc` serves `etal_client/dist` as static assets, with no Worker
 - Build command: `npm ci --prefix etal_client && npm run build`
 - Deploy command: `npx wrangler deploy`
 
+Pushes to `main` deploy to https://etal.cheepsahoy.workers.dev. Other branches get a public preview at `<branch>-etal.cheepsahoy.workers.dev`.
+
 ### GitHub Pages
 
-The Pages workflow on pushes to `main` or manual dispatch:
-
-1. Checks out the repository.
-2. Installs Node 22.12 and caches `etal_client/package-lock.json`.
-3. Runs `npm ci` and `npm run build -- --base=/EtAl/` inside `etal_client`, matching the case-sensitive Pages project path.
-4. Uploads `dist` and deploys it to GitHub Pages.
+The old address, https://cheepsahoy.github.io/EtAl/, only forwards visitors to the Cloudflare site, keeping any path, query, and hash. `.github/workflows/deploy.yml` publishes `.github/pages-redirect/` when that page or the workflow changes on `main`, or on manual dispatch.
 
 ## Known limitations
 

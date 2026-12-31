@@ -1,8 +1,13 @@
-name: Deploy EtAl to GitHub Pages
+# The app is hosted on Cloudflare. This only publishes the page that forwards
+# visitors from the old GitHub Pages address.
+name: Deploy GitHub Pages redirect
 
 on:
     push:
         branches: ['main']
+        paths:
+            - '.github/pages-redirect/**'
+            - '.github/workflows/deploy.yml'
 
     workflow_dispatch:
 
@@ -23,36 +28,25 @@ jobs:
 
         runs-on: ubuntu-latest
 
-        defaults:
-            run:
-                working-directory: etal_client
-
         steps:
             - name: Check out repository
               uses: actions/checkout@v7
 
-            - name: Set up Node
-              uses: actions/setup-node@v6
-              with:
-                  node-version: '22.12.0'
-                  cache: npm
-                  cache-dependency-path: etal_client/package-lock.json
-
-            - name: Install dependencies
-              run: npm ci
-
-            - name: Build site
-              # GitHub Pages serves the site from a subpath; Cloudflare serves it from the root.
-              run: npm run build -- --base=/EtAl/
+            # GitHub Pages serves 404.html for unknown paths, so old deep links forward too.
+            - name: Prepare redirect page
+              run: |
+                  mkdir _site
+                  cp .github/pages-redirect/index.html _site/index.html
+                  cp .github/pages-redirect/index.html _site/404.html
 
             - name: Configure GitHub Pages
               uses: actions/configure-pages@v6
 
-            - name: Upload built site
+            - name: Upload redirect page
               uses: actions/upload-pages-artifact@v5
               with:
-                  path: etal_client/dist
+                  path: _site
 
-            - name: Deploy site
+            - name: Deploy redirect page
               id: deployment
               uses: actions/deploy-pages@v5
