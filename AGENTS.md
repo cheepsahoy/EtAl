@@ -36,6 +36,7 @@ This is the only project-owned `AGENTS.md`. Keep always-needed instructions here
 ├── oa_middleware/
 │   ├── open_alex_api/                API wrapper and text normalization
 │   ├── etal/                         Search adapter and citation mapper
+├── wrangler.jsonc                    Cloudflare Workers static hosting
 └── .github/workflows/deploy.yml      GitHub Pages deployment
 ```
 

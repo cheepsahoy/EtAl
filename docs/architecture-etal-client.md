@@ -176,13 +176,23 @@ Mantine supplies UI primitives. Prefer theme props and focused CSS hooks over a 
 
 ## Build and deployment
 
-Use Node 22 and the commands in root `AGENTS.md`. Vite's `base` is `/EtAl/`, matching the case-sensitive GitHub Pages project path.
+Use Node 22 and the commands in root `AGENTS.md`. The site builds for the domain root by default.
+
+### Cloudflare Workers
+
+Root `wrangler.jsonc` serves `etal_client/dist` as static assets, with no Worker script. Paths without a matching file return `index.html` with a 200. `.node-version` selects Node 22. Workers Builds settings live in the Cloudflare dashboard:
+
+- Root directory: repository root.
+- Build command: `npm ci --prefix etal_client && npm run build`
+- Deploy command: `npx wrangler deploy`
+
+### GitHub Pages
 
 The Pages workflow on pushes to `main` or manual dispatch:
 
 1. Checks out the repository.
 2. Installs Node 22.12 and caches `etal_client/package-lock.json`.
-3. Runs `npm ci` and `npm run build` inside `etal_client`.
+3. Runs `npm ci` and `npm run build -- --base=/EtAl/` inside `etal_client`, matching the case-sensitive Pages project path.
 4. Uploads `dist` and deploys it to GitHub Pages.
 
 ## Known limitations

@@ -1,0 +1,12 @@
+{
+    // The name must match the Worker's name in the Cloudflare dashboard.
+    "name": "etal",
+    "compatibility_date": "2026-10-01",
+    "assets": {
+        "directory": "./etal_client/dist",
+        // Serve index.html for paths without a file, so app URLs load directly.
+        "not_found_handling": "single-page-application",
+    },
+    // Required by `wrangler preview`, which builds pull request previews.
+    "previews": {},
+}
