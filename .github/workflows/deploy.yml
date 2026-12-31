@@ -42,7 +42,8 @@ jobs:
               run: npm ci
 
             - name: Build site
-              run: npm run build
+              # GitHub Pages serves the site from a subpath; Cloudflare serves it from the root.
+              run: npm run build -- --base=/EtAl/
 
             - name: Configure GitHub Pages
               uses: actions/configure-pages@v6
